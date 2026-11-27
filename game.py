@@ -1,3 +1,5 @@
+from unittest import case
+
 import requests
 from battle import battle
 import json
@@ -38,56 +40,67 @@ else:
     print(scene)
 
 while True:
-    choice = input("> ").strip().lower()
+    raw = input("> ").strip()
+    choice = raw.lower()
+    if len(raw) == 1:
+        raw = raw.upper()
+    match choice:
+        case "fight":
+            result = battle()
+            if result == "Win!":
+                loot = generate_loot()
+                print(f"you have slain the enemy and received {loot} as a reward")
+                outcome =f"The player just fought the enemy before them and WON —the enemy is defeated and the player found {loot}"
+                add_to_inventory(inventory, loot)
+                show_inventory(inventory)
 
-    if choice == "fight":
-        result = battle()
-        if result == "Win!":
-            loot = generate_loot()
-            print(f"you have slain the enemy and received {loot} as a reward")
-            outcome =f"The player just fought the enemy before them and WON —the enemy is defeated and the player found {loot}"
-            add_to_inventory(inventory, loot)
+            elif result == "fled":
+                outcome = "The player fled from the battle, escaping but leaving the enemy undefeated."
+       
+            else:
+                outcome = "The player just fought the enemy and lost, barely surviving, gravely wounded."
+       
+            history.append("(" + outcome + ")")
+            story_so_far = "\n".join(history)
+            prompt = f"the story so far:\n{story_so_far}\n\n{outcome} Narrate the immediate aftermath of the battle in about 150 words, then ask what the player does next."
+            scene = ask_gemma(prompt)
+            history.append(scene)
+            print(scene)
+            continue
+
+        case "save":
+            with open("savegame.json", "w") as f:
+                json.dump({"history": history, "inventory": inventory}, f)
+            print("Game saved!")
+            continue
+
+        case "quit":
+            with open("savegame.json", "w") as f:
+                json.dump({"history": history, "inventory": inventory}, f)
+            print("Game saved. Farewell!")
+            break
+
+        case "inventory":
             show_inventory(inventory)
+            continue
 
-        elif result == "fled":
-            outcome = "The player fled from the battle, escaping but leaving the enemy undefeated."
-       
-        else:
-            outcome = "The player just fought the enemy and lost, barely surviving, gravely wounded."
-       
-        history.append("(" + outcome + ")")
-        story_so_far = "\n".join(history)
-        prompt = f"the story so far:\n{story_so_far}\n\n{outcome} Narrate the immediate aftermath of the battle in about 150 words, then ask what the player does next."
-        scene = ask_gemma(prompt)
-        history.append(scene)
-        print(scene)
-        continue
-
-    if choice == "save":
-        with open("savegame.json", "w") as f:
-            json.dump({"history": history, "inventory": inventory}, f)
-        print("Game saved!")
-        continue
-
-    if choice == "quit":
-        with open("savegame.json", "w") as f:
-            json.dump({"history": history, "inventory": inventory}, f)
-        print("Game saved. Farewell!")
-        break
-
-    if choice == "inventory":
-        show_inventory(inventory)
-        continue
-
-    history.append(choice)
-    story_so_far = "\n".join(history)
-    prompt = f"the story so far:\n{story_so_far}\n\nThe player has just chosen: {choice}\n\nContinue the story in about 200 words, then ask what they do next. If the player's choice is a single letter, match it to the most recent A/B/C/D options you offered and continue from exactly that choice. If the story has reached a truly satisfying, final conclusion — the central quest resolved, or the hero's death — then end the tale instead of offering choices, and write THE END (in capitals) on its own line."
-    scene = ask_gemma(prompt)
-    history.append(scene)
-    print(scene)
-    if "THE END" in scene:
-        print("\n~ Your adventure is complete. ~")
-        if os.path.exists("savegame.json"):
-            os.remove("savegame.json")
-        break
+        case _:
+            if len(raw) == 1 and raw in "ABCD":
+                last_scene = history[-1]                  # the scene that offered the options
+                for line in last_scene.splitlines():      # check it line by line
+                    line = line.strip()
+                    if line.startswith(raw + ")"):        # found the line like "A) Cautiously..."
+                        raw = line[3:].strip()            # keep just the text after "A) "
+                        break
+            history.append(raw)
+            story_so_far = "\n".join(history)
+            prompt = f"the story so far:\n{story_so_far}\n\nThe player has just chosen: {raw}\n\nContinue the story in about 200 words, then ask what they do next. If the player's choice is a single letter, match it to the most recent A/B/C/D options you offered and continue from exactly that choice. If the story has reached a truly satisfying, final conclusion — the central quest resolved, or the hero's death — then end the tale instead of offering choices, and write THE END (in capitals) on its own line."
+            scene = ask_gemma(prompt)
+            history.append(scene)
+            print(scene)
+            if "THE END" in scene:
+                print("\n~ Your adventure is complete. ~")
+                if os.path.exists("savegame.json"):
+                    os.remove("savegame.json")
+                break
 
