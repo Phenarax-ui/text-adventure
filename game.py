@@ -6,7 +6,7 @@ import json
 import os
 from loot import generate_loot
 from inventory import add_to_inventory, show_inventory, remove_from_inventory
-
+import random
 
 def ask_gemma(prompt):
     response = requests.post(
@@ -30,11 +30,13 @@ if os.path.exists("savegame.json"):
         data = json.load(f)              # the whole dictionary
     history = data["history"]            # pull out the story by its label
     inventory = data["inventory"]        # pull out the pack by its label
+    gold = data.get("gold", 0)        
     print("--- Resuming your adventure ---")
     print(history[-1])
 else:
     history = []
-    inventory = []                       # a new game starts with an empty pack
+    inventory = []
+    gold = 0                       # a new game starts with an empty pack
     scene = ask_gemma(prompt)
     history.append(scene)
     print(scene)
@@ -51,7 +53,12 @@ while True:
                 loot = generate_loot()
                 print(f"you have slain the enemy and received {loot} as a reward")
                 outcome =f"The player just fought the enemy before them and WON —the enemy is defeated and the player found {loot}"
-                add_to_inventory(inventory, loot)
+                if loot == "Gold Coins":
+                    amount = random.randint(5, 50)
+                    gold = gold + amount
+                    print(f"You recieved {amount} {gold}")
+                else:
+                    add_to_inventory(inventory, loot)
                 show_inventory(inventory)
 
             elif result == "fled":
@@ -70,19 +77,24 @@ while True:
 
         case "save":
             with open("savegame.json", "w") as f:
-                json.dump({"history": history, "inventory": inventory}, f)
+                json.dump({"history": history, "inventory": inventory, "gold": gold}, f)
             print("Game saved!")
             continue
 
         case "quit":
             with open("savegame.json", "w") as f:
-                json.dump({"history": history, "inventory": inventory}, f)
+                json.dump({"history": history, "inventory": inventory, "gold": gold}, f)
             print("Game saved. Farewell!")
             break
 
         case "inventory":
             show_inventory(inventory)
             continue
+
+        case "gold":
+            print(f"{gold}")
+            continue
+
 
         case _:
             if len(raw) == 1 and raw in "ABCD":
