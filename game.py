@@ -56,7 +56,7 @@ while True:
                 if loot == "Gold Coins":
                     amount = random.randint(5, 50)
                     gold = gold + amount
-                    print(f"You recieved {amount} {gold}")
+                    print(f"You recieved {amount} gold coins")
                 else:
                     add_to_inventory(inventory, loot)
                 show_inventory(inventory)
