@@ -14,23 +14,32 @@ def purchase_item(gold, item, inventory):
     return gold 
 
 #prints items and their prices
-for item in prices:
-    print(f"{item} costs {prices[item]} gold coins.")
 
-# Ask the player what they want to check, then print its price, or a message if the shop
-while True:
-    shop_check = input("what do you want to check? ").title()
-    if shop_check == "Leave":
-        break
-    if shop_check in prices:
-        print(f"{shop_check} is {prices[shop_check]} gold coins")
-        decision = input(f"would you like to purchase {shop_check} ").lower()
-        if decision in  ["yes", "purchase"]:
-            gold = purchase_item(gold, shop_check, inventory)
+
+def open_shop(gold, inventory):
+    # Ask the player what they want to check, then print its price, or a message if the shop
+    for item in prices:
+        print(f"{item} costs {prices[item]} gold coins.")
+    
+    while True:
+        shop_check = input("what do you want to check? ").title()
+        if shop_check == "Leave":
+            break
+        if shop_check in prices:
+            print(f"{shop_check} is {prices[shop_check]} gold coins")
+            decision = input(f"would you like to purchase {shop_check} ").lower()
+            if decision in  ["yes", "purchase"]:
+                gold = purchase_item(gold, shop_check, inventory)
+            else:
+                print("Maybe you'll buy next time")
         else:
-            print("Maybe you'll buy next time")
-    else:
-        print("we dont have that")
+            print("we dont have that")
 
-print(f"Gold left: {gold}")
-print(f"Inventory: {inventory}")
+    print(f"Gold left: {gold}")
+    print(f"Inventory: {inventory}")
+    return(gold)
+
+if __name__ == "__main__":
+    gold= open_shop(gold, inventory)
+    inventory=[]
+    open_shop(gold, inventory)

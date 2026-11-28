@@ -1,5 +1,5 @@
 from unittest import case
-
+from shop import open_shop
 import requests
 from battle import battle
 import json
@@ -95,7 +95,10 @@ while True:
             print(f"You have {gold} gold coins")
             continue
 
-
+        case "shop":
+            gold = open_shop(gold, inventory)
+            continue
+ 
         case _:
             if len(raw) == 1 and raw in "ABCD":
                 last_scene = history[-1]                  # the scene that offered the options
