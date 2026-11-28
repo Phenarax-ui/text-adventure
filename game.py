@@ -92,7 +92,7 @@ while True:
             continue
 
         case "gold":
-            print(f"{gold}")
+            print(f"You have {gold} gold coins")
             continue
 
 
