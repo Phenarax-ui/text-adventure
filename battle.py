@@ -1,11 +1,14 @@
 import random
+from inventory import remove_from_inventory
 
-def battle():
-    enemy_hp = 20
+
+
+def battle(inventory):
+    enemy_hp = random.randint(15, 35)
     my_hp = 30
 
     while my_hp > 0  and enemy_hp > 0:
-        move = input("What do you do? attack, defend, or flee ").strip().lower()
+        move = input("What do you do? attack, defend, heal, or flee ").strip().lower()
         print("You choose:", move)
 
         enemy_hit= random.randint(3,8)
@@ -24,9 +27,17 @@ def battle():
         elif move == "flee":
             print("You ran away!")
             return "fled"
-        
+
+        elif move == "heal":
+            if "Health Potion" in inventory:
+                remove_from_inventory(inventory, "Health Potion")
+                healed = random.randint(5, 10)
+                my_hp = my_hp + healed
+                print(f"You gained {healed} hp")
+            else:
+                print("You have no health potions")
         else:
-            print("you hesitated, unsure what to do.")
+            print("You hesitated, unsure what to do.")
         print("enemy", "#" * enemy_hp)
         my_hp = my_hp - enemy_hit
         print("me", "#" * my_hp)

@@ -48,7 +48,7 @@ while True:
         raw = raw.upper()
     match choice:
         case "fight":
-            result = battle()
+            result = battle(inventory)
             if result == "Win!":
                 loot = generate_loot()
                 print(f"you have slain the enemy and received {loot} as a reward")
