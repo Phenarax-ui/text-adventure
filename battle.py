@@ -32,7 +32,7 @@ def battle(inventory):
             if "Health Potion" in inventory:
                 remove_from_inventory(inventory, "Health Potion")
                 healed = random.randint(5, 10)
-                my_hp = my_hp + healed
+                my_hp = min(my_hp + healed, 30)
                 print(f"You gained {healed} hp")
             else:
                 print("You have no health potions")
