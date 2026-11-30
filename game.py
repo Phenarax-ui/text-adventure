@@ -8,18 +8,23 @@ from loot import generate_loot
 from inventory import add_to_inventory, show_inventory, remove_from_inventory
 import random
 
+
 def ask_gemma(prompt):
-    response = requests.post(
-        "http://localhost:11434/api/generate",
-        json={
-            "model": "gemma3:12b",
-            "prompt": prompt,
-            "stream": False,
-            "options": {"num_ctx": 8192},
-        },
-        timeout=600,
-    )
-    return response.json()["response"].strip()
+    try:
+        response = requests.post(
+            "http://localhost:11434/api/generate",
+            json={
+                "model": "gemma3:12b",
+                "prompt": prompt,
+                "stream": False,
+                "options": {"num_ctx": 8192},
+            },
+            timeout=600,
+        )
+        return response.json()["response"].strip()
+    except requests.exceptions.ConnectionError:
+        
+        return "The narrator fell silent is ollama running?"
 
 
 prompt = "you are the narrator of a fantasy text adventure your job is  to right a short vivid opening scene around 200 words. then ask the player how they respond to the situation you give them."
