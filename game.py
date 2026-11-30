@@ -35,13 +35,15 @@ if os.path.exists("savegame.json"):
         data = json.load(f)              # the whole dictionary
     history = data["history"]            # pull out the story by its label
     inventory = data["inventory"]        # pull out the pack by its label
-    gold = data.get("gold", 0)        
+    gold = data.get("gold", 0)
+    my_hp = data.get("my_hp", 30)        
     print("--- Resuming your adventure ---")
     print(history[-1])
 else:
     history = []
     inventory = []
-    gold = 0                       # a new game starts with an empty pack
+    gold = 0
+    my_hp = 30                       # a new game starts with an empty pack
     scene = ask_gemma(prompt)
     history.append(scene)
     print(scene)
@@ -53,7 +55,7 @@ while True:
         raw = raw.upper()
     match choice:
         case "fight":
-            result = battle(inventory)
+            result, my_hp = battle(inventory, my_hp)
             if result == "Win!":
                 loot = generate_loot()
                 print(f"you have slain the enemy and received {loot} as a reward")
@@ -71,7 +73,7 @@ while True:
        
             else:
                 outcome = "The player just fought the enemy and lost, barely surviving, gravely wounded."
-       
+                my_hp = 1
             history.append("(" + outcome + ")")
             story_so_far = "\n".join(history)
             prompt = f"the story so far:\n{story_so_far}\n\n{outcome} Narrate the immediate aftermath of the battle in about 150 words, then ask what the player does next."
@@ -82,13 +84,13 @@ while True:
 
         case "save":
             with open("savegame.json", "w") as f:
-                json.dump({"history": history, "inventory": inventory, "gold": gold}, f)
+                json.dump({"history": history, "inventory": inventory, "gold": gold, "my_hp" : my_hp}, f)
             print("Game saved!")
             continue
 
         case "quit":
             with open("savegame.json", "w") as f:
-                json.dump({"history": history, "inventory": inventory, "gold": gold}, f)
+                json.dump({"history": history, "inventory": inventory, "gold": gold, "my_hp" : my_hp}, f)
             print("Game saved. Farewell!")
             break
 
@@ -102,6 +104,21 @@ while True:
 
         case "shop":
             gold = open_shop(gold, inventory)
+            continue
+
+
+        case "hp":
+            print(my_hp)
+            continue
+
+        case "heal":
+            if "Health Potion" in inventory:
+                remove_from_inventory(inventory, "Health Potion")
+                healed = random.randint(5, 10)
+                my_hp = min(my_hp + healed, 30)
+                print(f"You healed {healed} hp, and your new total is {my_hp} hp")
+            else:
+                print("You have no potions.")
             continue
  
         case _:
