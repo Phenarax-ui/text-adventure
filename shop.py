@@ -40,7 +40,7 @@ def open_shop(gold, inventory):
         elif shop_check == "Sell":
             show_inventory(inventory)
             item = input("What would you like to sell? ").title()
-            decision = input(f"Would you like to sell {item} ").lower()
+            decision = input(f"Would you like to sell {item}? ").lower()
             if decision in ["yes", "sell"]:
                 gold = sell_items(inventory, item, gold)
             if decision in ["no", "dont sell"]:
